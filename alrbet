@@ -1,0 +1,31 @@
+local player = game.Players.LocalPlayer
+local tool = Instance.new("Tool")
+tool.Name = "To"
+tool.RequiresHandle = false
+tool.Parent = player.Backpack
+
+tool.Activated:Connect(function()
+    local character = player.Character
+    local root = character:FindFirstChild("HumanoidRootPart")
+    
+    if root then
+        local rayOrigin = root.Position
+        local rayDirection = root.CFrame.LookVector * 10
+        
+        local raycastParams = RaycastParams.new()
+        raycastParams.FilterDescendantsInstances = {character}
+        raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+        
+        local raycastResult = game.Workspace:Raycast(rayOrigin, rayDirection, raycastParams)
+        
+        if raycastResult then
+            local hitPart = raycastResult.Instance
+            if hitPart and hitPart.CanCollide then
+                local teleportPos = raycastResult.Position + (root.CFrame.LookVector * 6)
+                root.CFrame = CFrame.new(teleportPos + Vector3.new(0, 2, 0))
+            end
+        else
+            root.CFrame = root.CFrame * CFrame.new(0, 0, -7)
+        end
+    end
+end)
